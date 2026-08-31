@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Copy, Eye, Sparkles, Heart, CheckCheck, Link2 } from 'lucide-react';
+import { Plus, Trash2, Copy, Eye, Sparkles, Heart, CheckCheck, Link2, ExternalLink } from 'lucide-react';
 import FormInput from '../components/FormInput';
 import type { DateData, ItineraryItem } from '../types/date';
 import { buildInviteUrl } from '../utils/encoder';
@@ -19,6 +19,7 @@ const defaultData: DateData = {
 
 export default function Home() {
   const navigate = useNavigate();
+  const resultRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<DateData>(defaultData);
   const [generatedUrl, setGeneratedUrl] = useState('');
   const [copied, setCopied] = useState(false);
@@ -53,6 +54,9 @@ export default function Home() {
     e.preventDefault();
     const url = buildInviteUrl(data);
     setGeneratedUrl(url);
+    setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
   };
 
   const handleCopy = async () => {
@@ -63,8 +67,8 @@ export default function Home() {
 
   const handlePreview = () => {
     const url = buildInviteUrl(data);
-    const path = new URL(url).pathname + new URL(url).search;
-    navigate(path);
+    const parsed = new URL(url);
+    navigate(`${parsed.pathname}${parsed.search}`);
   };
 
   return (
@@ -250,32 +254,56 @@ export default function Home() {
 
         {/* Generated URL Output */}
         {generatedUrl && (
-          <div className="mt-6 rounded-2xl border border-rose-400/20 bg-rose-500/5 p-5 space-y-4 animate-fade-in">
-            <p className="text-xs font-semibold uppercase tracking-widest text-rose-300">🎉 Your Invitation Link</p>
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
-              <p className="flex-1 text-xs text-white/60 break-all font-mono leading-relaxed">
+          <div ref={resultRef} className="mt-6 rounded-2xl border border-rose-400/20 bg-rose-500/5 p-5 space-y-4 animate-fade-in scroll-mt-6">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-300">🎉 Link Undangan Siap Dibagikan</p>
+            </div>
+            
+            <a
+              href={generatedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-rose-400/30 rounded-xl p-3 transition-all duration-200 group text-left"
+              title="Klik untuk membuka link undangan"
+            >
+              <p className="flex-1 text-xs text-rose-200/90 group-hover:text-rose-100 break-all font-mono leading-relaxed underline underline-offset-2 decoration-rose-400/40">
                 {generatedUrl}
               </p>
-            </div>
-            <div className="flex gap-3">
+              <ExternalLink className="w-4 h-4 text-white/40 group-hover:text-rose-300 shrink-0 transition-colors" />
+            </a>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
+                type="button"
                 onClick={handleCopy}
-                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border transition-all duration-200"
+                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all duration-200 cursor-pointer"
                 style={copied
-                  ? { background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)', color: '#86efac' }
-                  : { background: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.8)' }
+                  ? { background: 'rgba(34,197,94,0.15)', borderColor: 'rgba(34,197,94,0.3)', color: '#86efac' }
+                  : { background: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.85)' }
                 }
               >
                 {copied ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? 'Copied!' : 'Copy Link'}
+                {copied ? 'Tersalin!' : 'Salin Link'}
               </button>
+
+              <a
+                href={generatedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-lg shadow-rose-500/20 text-center"
+                style={{ background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)' }}
+              >
+                <ExternalLink className="w-4 h-4" />
+                Buka Undangan
+              </a>
+
               <button
+                type="button"
                 onClick={handlePreview}
-                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:brightness-110"
-                style={{ background: 'linear-gradient(135deg, rgba(244,63,94,0.3), rgba(225,29,72,0.3))', border: '1px solid rgba(244,63,94,0.3)' }}
+                className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white/90 border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10 transition-all duration-200 cursor-pointer"
               >
                 <Eye className="w-4 h-4" />
-                Preview
+                Lihat Preview
               </button>
             </div>
           </div>
